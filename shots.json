@@ -1,0 +1,6 @@
+[
+  { "name": "1-playfield-action.jpg", "query": "?shot=action&seed=1" },
+  { "name": "2-ramp-multiball.jpg", "query": "?shot=multiball&seed=2" },
+  { "name": "3-title-attract.jpg", "query": "?shot=title&seed=3" },
+  { "name": "4-gameover-score.jpg", "query": "?shot=gameover&seed=4" }
+]

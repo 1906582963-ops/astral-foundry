@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astral Foundry — Art-Deco Pinball</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main id="arcade-shell" class="arcade-shell">
+    <section id="cabinet-frame" class="cabinet-frame" aria-label="Astral Foundry Pinball Machine">
+      <!-- Left Telemetry & Mission Instrument Panel -->
+      <aside id="left-console" class="side-panel left-console">
+        <div class="panel-header">
+          <span class="crest-mark" aria-hidden="true">✦</span>
+          <span class="panel-title">FOUNDRY SYSTEMS</span>
+        </div>
+
+        <div class="instrument-card multiplier-card">
+          <div class="card-label">BONUS MULTIPLIER</div>
+          <div id="hud-multiplier" class="multiplier-value">1×</div>
+          <div id="hud-sun-lanes" class="lamp-row">
+            <span class="lane-lamp" data-lane="0">S</span>
+            <span class="lane-lamp" data-lane="1">U</span>
+            <span class="lane-lamp" data-lane="2">N</span>
+          </div>
+        </div>
+
+        <div class="instrument-card mission-card">
+          <div class="card-label">ACTIVE MODE</div>
+          <div id="hud-mode-name" class="mode-title">FORGE IGNITION</div>
+          <div id="hud-mode-sub" class="mode-sub">Clear A·R·C Targets &amp; Lock Balls</div>
+          <div class="lock-section">
+            <span class="lock-label">VAULT LOCKS</span>
+            <div id="hud-locks" class="lock-lamps">
+              <span class="vault-orb" data-lock="0"></span>
+              <span class="vault-orb" data-lock="1"></span>
+              <span class="vault-orb" data-lock="2"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="instrument-card streak-card">
+          <div class="stat-row">
+            <span class="stat-label">RAMP COMBO</span>
+            <span id="hud-combo" class="stat-value">0×</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">RAMPS HIT</span>
+            <span id="hud-ramps" class="stat-value">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">SPINNER RPM</span>
+            <span id="hud-spinner" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <div class="instrument-card status-lamps-card">
+          <div id="lamp-ball-save" class="status-badge">
+            <span class="led-dot"></span>BALL SAVE
+          </div>
+          <div id="lamp-kickback" class="status-badge">
+            <span class="led-dot"></span>KICKBACK
+          </div>
+          <div id="lamp-jackpot" class="status-badge">
+            <span class="led-dot"></span>JACKPOT LIT
+          </div>
+          <div id="lamp-tilt" class="status-badge danger-badge">
+            <span class="led-dot"></span>TILT CLEAR
+          </div>
+        </div>
+
+        <div class="instrument-card controls-card">
+          <div class="card-label">CONTROLS</div>
+          <ul class="controls-list">
+            <li><span class="key-group"><kbd>A</kbd> / <kbd>←</kbd></span><span>Left Flipper</span></li>
+            <li><span class="key-group"><kbd>D</kbd> / <kbd>→</kbd></span><span>Right + Upper</span></li>
+            <li><span class="key-group"><kbd>SPACE</kbd> / <kbd>↓</kbd></span><span>Hold Plunger</span></li>
+            <li><span class="key-group"><kbd>W</kbd> / <kbd>Q</kbd> / <kbd>E</kbd></span><span>Nudge Table</span></li>
+            <li><span class="key-group"><kbd>MOUSE</kbd></span><span>L/R Flip · Drag</span></li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Center Playfield Viewport -->
+      <div id="playfield-stage" class="playfield-stage">
+        <canvas id="pinball-canvas" width="640" height="800"></canvas>
+
+        <!-- Title / Attract Overlay -->
+        <div id="overlay-title" class="stage-overlay hidden">
+          <div class="marquee-card">
+            <div class="marquee-eyebrow">CELESTIAL AUTOMATON SERIES · NO. 07</div>
+            <h1 class="marquee-title">ASTRAL FOUNDRY</h1>
+            <p class="marquee-tagline">
+              Forged-brass bumpers, elevated Solar Ramp combos &amp; 3-ball Solar Eclipse Multiball.
+            </p>
+            <div class="marquee-highlights">
+              <span><strong>SKILL SHOT</strong> Top S·U·N Lanes</span>
+              <span><strong>LOCK 3</strong> Solar Eclipse Multiball</span>
+              <span><strong>COMBO</strong> Chain Solar Ramp</span>
+            </div>
+            <button id="btn-play" class="brass-btn primary-btn" type="button">
+              INSERT BALL &amp; PLAY
+            </button>
+            <div class="marquee-hint">Press <kbd>ENTER</kbd> or <kbd>SPACE</kbd> to start</div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="overlay-pause" class="stage-overlay hidden">
+          <div class="marquee-card compact-card">
+            <div class="marquee-eyebrow">TABLE PAUSED</div>
+            <h2 class="marquee-subtitle">HOLDING FORGE</h2>
+            <div class="overlay-actions">
+              <button id="btn-resume" class="brass-btn primary-btn" type="button">RESUME</button>
+              <button id="btn-restart-pause" class="brass-btn" type="button">NEW GAME</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Scorecard Overlay -->
+        <div id="overlay-gameover" class="stage-overlay hidden">
+          <div class="marquee-card scorecard">
+            <div class="marquee-eyebrow">FINAL TALLY</div>
+            <h2 class="marquee-subtitle">FORGE COMPLETE</h2>
+            <div id="gameover-rank" class="rank-ribbon">MASTER ARTIFICER</div>
+            <div id="gameover-score" class="final-score">0</div>
+            <div class="scorecard-grid">
+              <div class="scorecard-cell">
+                <span class="cell-label">HIGH SCORE</span>
+                <strong id="gameover-best">0</strong>
+              </div>
+              <div class="scorecard-cell">
+                <span class="cell-label">RAMPS CLEARED</span>
+                <strong id="gameover-ramps">0</strong>
+              </div>
+              <div class="scorecard-cell">
+                <span class="cell-label">MAX COMBO</span>
+                <strong id="gameover-combo">0×</strong>
+              </div>
+              <div class="scorecard-cell">
+                <span class="cell-label">MULTIBALLS</span>
+                <strong id="gameover-multiballs">0</strong>
+              </div>
+            </div>
+            <button id="btn-play-again" class="brass-btn primary-btn" type="button">
+              PLAY AGAIN
+            </button>
+            <div class="marquee-hint">Press <kbd>ENTER</kbd> or <kbd>R</kbd> to launch a new game</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Backglass, Plasma DMD & Score Panel -->
+      <aside id="right-backglass" class="side-panel right-backglass">
+        <div class="backglass-crest">
+          <div class="crest-sun" aria-hidden="true"></div>
+          <div class="crest-text">
+            <div class="brand-kicker">ART-DECO TABLE</div>
+            <div class="brand-name">ASTRAL FOUNDRY</div>
+          </div>
+        </div>
+
+        <!-- Amber Plasma Dot-Matrix Display -->
+        <div class="dmd-bezel">
+          <canvas id="dmd-canvas" width="320" height="92" aria-label="Dot Matrix Display"></canvas>
+        </div>
+
+        <!-- Primary Scoreboard -->
+        <div class="score-panel">
+          <div class="score-block">
+            <span class="score-label">SCORE</span>
+            <div id="hud-score" class="score-digits">0</div>
+          </div>
+          <div class="score-meta-row">
+            <div class="meta-cell">
+              <span class="score-label">BEST</span>
+              <div id="hud-best" class="meta-digits">0</div>
+            </div>
+            <div class="meta-cell right-align">
+              <span class="score-label">BALL</span>
+              <div id="hud-ball" class="meta-digits">1 / 3</div>
+            </div>
+          </div>
+          <div class="bonus-strip">
+            <span>END-OF-BALL BONUS</span>
+            <strong id="hud-bonus">0</strong>
+          </div>
+        </div>
+
+        <!-- Shot Objectives Guide -->
+        <div class="instrument-card objectives-card">
+          <div class="card-label">TABLE TARGETS</div>
+          <div class="target-item" id="obj-ramp">
+            <span class="target-beacon amber"></span>
+            <div class="target-info">
+              <strong>SOLAR RAMP</strong>
+              <span>Upper-left glass highway · Chains combo</span>
+            </div>
+          </div>
+          <div class="target-item" id="obj-vault">
+            <span class="target-beacon cyan"></span>
+            <div class="target-info">
+              <strong>FORGE VAULT</strong>
+              <span>Upper-right scoop · Lock 3 for Multiball</span>
+            </div>
+          </div>
+          <div class="target-item" id="obj-targets">
+            <span class="target-beacon emerald"></span>
+            <div class="target-info">
+              <strong>A·R·C DROP BANK</strong>
+              <span>Mid-left plates · Lights Lock &amp; Kickback</span>
+            </div>
+          </div>
+          <div class="target-item" id="obj-spinner">
+            <span class="target-beacon crimson"></span>
+            <div class="target-info">
+              <strong>TURBINE SPINNER</strong>
+              <span>Right orbit · High-speed point burst</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Plunger Power Meter & Cabinet Buttons -->
+        <div class="instrument-card action-dock">
+          <div class="plunger-meter-header">
+            <span class="card-label">PLUNGER SPRING</span>
+            <span id="hud-plunger-pct" class="plunger-pct">READY</span>
+          </div>
+          <div class="plunger-bar-track">
+            <div id="hud-plunger-fill" class="plunger-bar-fill"></div>
+          </div>
+          <div class="dock-buttons">
+            <button id="btn-launch" class="brass-btn small-btn" type="button">LAUNCH</button>
+            <button id="btn-mute" class="brass-btn small-btn" type="button">SFX ON</button>
+            <button id="btn-pause" class="brass-btn small-btn" type="button">PAUSE</button>
+            <button id="btn-new" class="brass-btn small-btn" type="button">RESET</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
