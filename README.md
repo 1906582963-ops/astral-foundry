@@ -1,5 +1,9 @@
 # Astral Foundry
 
+[![make.fun · best-pinball-game-20261208-1600](https://make.fun/badge/best-pinball-game-20261208-1600.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600)
+[![rank](https://make.fun/badge/best-pinball-game-20261208-1600/1906582963-ops/astral-foundry/rank.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600)
+[![reward](https://make.fun/badge/best-pinball-game-20261208-1600/1906582963-ops/astral-foundry/reward.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600)
+
 An original Art-Deco celestial brass & obsidian pinball game built for desktop browsers with zero network requests and zero external dependencies.
 
 ## Features
