@@ -2,11 +2,11 @@
 // All rails, arches, flippers, bumpers, slingshots, drop targets, spinner,
 // vault scoop, and the elevated glass Solar Ramp are defined here.
 
-export const TABLE_WIDTH = 640;
-export const TABLE_HEIGHT = 800;
-export const BALL_RADIUS = 12.5;
-export const PLAYFIELD_CENTER_X = 297;
-export const DRAIN_Y = 788;
+const TABLE_WIDTH = 640;
+const TABLE_HEIGHT = 800;
+const BALL_RADIUS = 12.5;
+const PLAYFIELD_CENTER_X = 297;
+const DRAIN_Y = 788;
 
 function sampleEllipticalArc(cx, cy, rx, ry, startAngle, endAngle, steps) {
   const points = [];
@@ -73,7 +73,7 @@ function buildRampSpline(controlPoints, samplesPerSpan = 12) {
   return { points, lengths, totalLength };
 }
 
-export function createTableLayout() {
+function createTableLayout() {
   // Smooth semicircular-elliptical top arch spanning x = 32..608, apex at y = 24
   const topArchPoints = sampleEllipticalArc(320, 236, 288, 212, Math.PI, Math.PI * 2, 48);
 
@@ -439,7 +439,7 @@ export function createTableLayout() {
   };
 }
 
-export function sampleSplineAtDistance(spline, distance) {
+function sampleSplineAtDistance(spline, distance) {
   const clamped = Math.max(0, Math.min(spline.totalLength, distance));
   const { points, lengths } = spline;
   let lo = 0;
@@ -464,3 +464,14 @@ export function sampleSplineAtDistance(spline, distance) {
     progress: clamped / spline.totalLength,
   };
 }
+
+globalThis.AstralFoundry = globalThis.AstralFoundry || {};
+globalThis.AstralFoundry.tableLayout = {
+  TABLE_WIDTH,
+  TABLE_HEIGHT,
+  BALL_RADIUS,
+  PLAYFIELD_CENTER_X,
+  DRAIN_Y,
+  createTableLayout,
+  sampleSplineAtDistance,
+};

@@ -1,8 +1,8 @@
 // Cabinet HUD & Amber Plasma Dot-Matrix Display (DMD) controller for Astral Foundry.
 
-import { getPlayerRank } from './rules.js';
+// Depends on rules.js loaded prior to hud.js via globalThis.AstralFoundry.rules.
 
-export class CabinetHud {
+class CabinetHud {
   constructor() {
     this.elScore = document.getElementById('hud-score');
     this.elBest = document.getElementById('hud-best');
@@ -211,3 +211,6 @@ export class CabinetHud {
     }
   }
 }
+
+globalThis.AstralFoundry = globalThis.AstralFoundry || {};
+globalThis.AstralFoundry.hud = { CabinetHud };

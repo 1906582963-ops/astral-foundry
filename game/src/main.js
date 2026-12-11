@@ -1,25 +1,5 @@
 // Entry point and fixed-timestep game loop for Astral Foundry Pinball.
-
-import { PinballAudio } from './audio.js';
-import { CabinetHud } from './hud.js';
-import { InputController } from './input.js';
-import {
-  applyTableNudge,
-  createBall,
-  launchBallFromPlunger,
-  stepPhysics,
-} from './physics.js';
-import { TableRenderer } from './renderer.js';
-import {
-  createRulesState,
-  registerNudge,
-  rotateSunLanes,
-  startNewGame,
-  syncPlayfieldInserts,
-  updateRules,
-} from './rules.js';
-import { applyShowcaseShot } from './shots.js';
-import { createTableLayout } from './tableLayout.js';
+// Loaded as a classic defer script so game/index.html opens directly via file:// or HTTP.
 
 const FIXED_DT = 1 / 60;
 
@@ -188,6 +168,9 @@ function bootAstralFoundry() {
     hud.update(world, rules, audio.muted);
     requestAnimationFrame(frame);
   }
+
+  // Expose lightweight diagnostic handle for automated play-test verification
+  globalThis.AstralFoundry.runtime = { world, rules, layout, renderer, hud, audio };
 
   requestAnimationFrame(frame);
 }

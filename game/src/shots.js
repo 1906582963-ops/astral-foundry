@@ -1,15 +1,7 @@
 // Deterministic ?shot= showcase scene staging for real browser screenshot capture.
 // Uses the actual game physics structures, layout, lighting, and renderer.
 
-import { createBall } from './physics.js';
-import {
-  setDmdMessage,
-  spawnFloatingText,
-  spawnParticles,
-  spawnShockwave,
-  syncPlayfieldInserts,
-} from './rules.js';
-import { sampleSplineAtDistance } from './tableLayout.js';
+// Depends on tableLayout.js, physics.js, and rules.js loaded prior via globalThis.AstralFoundry.
 
 function createSeededRandom(seed) {
   let s = seed >>> 0;
@@ -36,7 +28,7 @@ function addDeterministicSparks(rules, x, y, color, count, rng) {
   }
 }
 
-export function applyShowcaseShot(shotName, seed, world, rules) {
+function applyShowcaseShot(shotName, seed, world, rules) {
   const rng = createSeededRandom(seed || 1);
   const { layout, balls } = world;
   balls.length = 0;
@@ -224,3 +216,6 @@ export function applyShowcaseShot(shotName, seed, world, rules) {
 
   return false;
 }
+
+globalThis.AstralFoundry = globalThis.AstralFoundry || {};
+globalThis.AstralFoundry.shots = { applyShowcaseShot };

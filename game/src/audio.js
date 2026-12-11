@@ -2,7 +2,7 @@
 // Synthesizes mechanical solenoids, brass bumper chimes, slingshot rubber snaps,
 // whirling metallic spinner ticks, ramp synth arpeggios, and multiball fanfares.
 
-export class PinballAudio {
+class PinballAudio {
   constructor() {
     this.ctx = null;
     this.muted = false;
@@ -182,3 +182,6 @@ export class PinballAudio {
     notes.forEach((n, idx) => this.playTone(n, n, 0.22, 'triangle', 0.11, idx * 0.055));
   }
 }
+
+globalThis.AstralFoundry = globalThis.AstralFoundry || {};
+globalThis.AstralFoundry.audio = { PinballAudio };

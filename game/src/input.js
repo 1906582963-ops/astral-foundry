@@ -2,7 +2,7 @@
 // Supports independent left/right flippers, analog plunger pull (keyboard or mouse drag),
 // table nudging, flipper lane-change callbacks, mute, pause, and restart.
 
-export class InputController {
+class InputController {
   constructor(canvas, callbacks) {
     this.canvas = canvas;
     this.cb = callbacks;
@@ -191,3 +191,6 @@ export class InputController {
     this.state.plungerDragPower = null;
   }
 }
+
+globalThis.AstralFoundry = globalThis.AstralFoundry || {};
+globalThis.AstralFoundry.input = { InputController };

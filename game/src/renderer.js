@@ -3,9 +3,9 @@
 // insert & bumper lighting, elevated smoked-glass Solar Ramp with cast shadows,
 // articulated metallic flippers, and specular chrome steel balls.
 
-import { TABLE_HEIGHT, TABLE_WIDTH, sampleSplineAtDistance } from './tableLayout.js';
+// Depends on tableLayout.js loaded prior to renderer.js via globalThis.AstralFoundry.tableLayout.
 
-export class TableRenderer {
+class TableRenderer {
   constructor(canvas, layout) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
@@ -1206,3 +1206,6 @@ export class TableRenderer {
     ctx.restore();
   }
 }
+
+globalThis.AstralFoundry = globalThis.AstralFoundry || {};
+globalThis.AstralFoundry.renderer = { TableRenderer };

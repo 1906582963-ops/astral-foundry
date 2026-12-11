@@ -2,20 +2,14 @@
 // Supports swept flipper impulse, circle-segment/post/bumper collisions,
 // one-way shooter gate, elevated Solar Ramp spline physics, and tilt-safe nudging.
 
-import {
-  BALL_RADIUS,
-  DRAIN_Y,
-  TABLE_HEIGHT,
-  TABLE_WIDTH,
-  sampleSplineAtDistance,
-} from './tableLayout.js';
+// Depends on tableLayout.js loaded prior to physics.js via globalThis.AstralFoundry.tableLayout.
 
 const GRAVITY = 880;
 const MAX_BALL_SPEED = 1480;
 const SUBSTEPS = 12;
 const AIR_DRAG = 0.9994;
 
-export function createBall(x, y, vx = 0, vy = 0) {
+function createBall(x, y, vx = 0, vy = 0) {
   return {
     id: Math.random().toString(36).slice(2, 9),
     x,
@@ -230,7 +224,7 @@ function updateRampBall(ball, layout, subDt, events) {
   ball.vy = next.ty * ball.rampSpeed;
 }
 
-export function stepPhysics(world, dt, inputState, isTilted) {
+function stepPhysics(world, dt, inputState, isTilted) {
   const { layout, balls } = world;
   const events = [];
   const subDt = dt / SUBSTEPS;
@@ -569,7 +563,7 @@ export function stepPhysics(world, dt, inputState, isTilted) {
   return events;
 }
 
-export function launchBallFromPlunger(world, powerRatio) {
+function launchBallFromPlunger(world, powerRatio) {
   const { balls } = world;
   const clamped = Math.max(0.28, Math.min(1.0, powerRatio));
   let launched = false;
@@ -585,7 +579,7 @@ export function launchBallFromPlunger(world, powerRatio) {
   return launched;
 }
 
-export function applyTableNudge(world, dirX, dirY) {
+function applyTableNudge(world, dirX, dirY) {
   for (const ball of world.balls) {
     if (ball.captured || ball.inShooterLane || ball.layer !== 0) continue;
     ball.vx += dirX * 155;
@@ -593,3 +587,11 @@ export function applyTableNudge(world, dirX, dirY) {
     clampSpeed(ball);
   }
 }
+
+globalThis.AstralFoundry = globalThis.AstralFoundry || {};
+globalThis.AstralFoundry.physics = {
+  createBall,
+  stepPhysics,
+  launchBallFromPlunger,
+  applyTableNudge,
+};

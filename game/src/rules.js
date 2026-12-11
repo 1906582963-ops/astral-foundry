@@ -3,7 +3,7 @@
 // Solar Ramp combo chains, Forge Vault 3-ball Solar Eclipse Multiball,
 // Skill Shot, Ball Save shield, Kickback re-arming, and Tilt warnings.
 
-import { createBall } from './physics.js';
+// Depends on physics.js loaded prior to rules.js via globalThis.AstralFoundry.physics.
 
 const STORAGE_KEY = 'astral_foundry_high_score_v1';
 const MULTIPLIER_STEPS = [1, 2, 3, 4, 6, 8];
@@ -26,7 +26,7 @@ function persistHighScore(value) {
   }
 }
 
-export function createRulesState() {
+function createRulesState() {
   return {
     phase: 'title', // title | playing | paused | gameover
     score: 0,
@@ -72,13 +72,13 @@ export function createRulesState() {
   };
 }
 
-export function setDmdMessage(rules, title, sub = '', duration = 2.4) {
+function setDmdMessage(rules, title, sub = '', duration = 2.4) {
   rules.dmdTitle = title;
   rules.dmdSub = sub;
   rules.dmdPriorityTimer = duration;
 }
 
-export function spawnParticles(rules, x, y, color, count = 14, speed = 220) {
+function spawnParticles(rules, x, y, color, count = 14, speed = 220) {
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
     const mag = speed * (0.35 + Math.random() * 0.85);
@@ -95,7 +95,7 @@ export function spawnParticles(rules, x, y, color, count = 14, speed = 220) {
   }
 }
 
-export function spawnShockwave(rules, x, y, color, maxRadius = 62) {
+function spawnShockwave(rules, x, y, color, maxRadius = 62) {
   rules.shockwaves.push({
     x,
     y,
@@ -107,7 +107,7 @@ export function spawnShockwave(rules, x, y, color, maxRadius = 62) {
   });
 }
 
-export function spawnFloatingText(rules, x, y, text, color = '#ffe599', size = 16) {
+function spawnFloatingText(rules, x, y, text, color = '#ffe599', size = 16) {
   rules.floatingTexts.push({
     x,
     y,
@@ -120,7 +120,7 @@ export function spawnFloatingText(rules, x, y, text, color = '#ffe599', size = 1
   });
 }
 
-export function addScore(rules, basePoints, x = null, y = null, label = null, color = '#ffe599') {
+function addScore(rules, basePoints, x = null, y = null, label = null, color = '#ffe599') {
   const awarded = Math.round(basePoints * rules.multiplier);
   rules.score += awarded;
   if (rules.score > rules.highScore) {
@@ -134,7 +134,7 @@ export function addScore(rules, basePoints, x = null, y = null, label = null, co
   return awarded;
 }
 
-export function startNewGame(world, rules, audio) {
+function startNewGame(world, rules, audio) {
   rules.phase = 'playing';
   rules.score = 0;
   rules.ballNumber = 1;
@@ -163,7 +163,7 @@ export function startNewGame(world, rules, audio) {
   if (audio) audio.playStartChime();
 }
 
-export function resetTableFeatures(layout, resetAll = false) {
+function resetTableFeatures(layout, resetAll = false) {
   for (const r of layout.rollovers) {
     r.lit = false;
     r.cooldown = 0;
@@ -182,7 +182,7 @@ export function resetTableFeatures(layout, resetAll = false) {
   }
 }
 
-export function serveNewBall(world, rules) {
+function serveNewBall(world, rules) {
   world.balls.length = 0;
   world.balls.push(createBall(world.layout.plunger.laneX, world.layout.plunger.restY - world.layout.ballRadius));
   rules.skillShotArmed = true;
@@ -198,7 +198,7 @@ export function serveNewBall(world, rules) {
   syncPlayfieldInserts(world.layout, rules);
 }
 
-export function rotateSunLanes(layout, direction) {
+function rotateSunLanes(layout, direction) {
   const states = layout.rollovers.map((r) => r.lit);
   if (direction > 0) {
     layout.rollovers[0].lit = states[2];
@@ -211,7 +211,7 @@ export function rotateSunLanes(layout, direction) {
   }
 }
 
-export function triggerMultiball(world, rules, audio) {
+function triggerMultiball(world, rules, audio) {
   rules.multiballActive = true;
   rules.multiballCount += 1;
   rules.vaultLocks = 0;
@@ -237,7 +237,7 @@ export function triggerMultiball(world, rules, audio) {
   if (audio) audio.playMultiballFanfare();
 }
 
-export function registerNudge(rules, audio) {
+function registerNudge(rules, audio) {
   if (rules.tilted || rules.phase !== 'playing') return false;
   rules.nudgeWarnings += 1;
   rules.nudgeDecayTimer = 4.2;
@@ -257,7 +257,7 @@ export function registerNudge(rules, audio) {
   return true;
 }
 
-export function syncPlayfieldInserts(layout, rules) {
+function syncPlayfieldInserts(layout, rules) {
   for (const ins of layout.inserts) {
     if (ins.id === 'arrow-ramp') {
       ins.lit = true;
@@ -280,7 +280,7 @@ export function syncPlayfieldInserts(layout, rules) {
   }
 }
 
-export function updateRules(world, rules, dt, events, audio) {
+function updateRules(world, rules, dt, events, audio) {
   rules.elapsed += dt;
   rules.screenShake = Math.max(0, rules.screenShake - dt * 26);
   rules.flashBanner = Math.max(0, rules.flashBanner - dt * 1.4);
@@ -612,10 +612,29 @@ export function updateRules(world, rules, dt, events, audio) {
   syncPlayfieldInserts(world.layout, rules);
 }
 
-export function getPlayerRank(score) {
+function getPlayerRank(score) {
   if (score >= 450000) return 'GRAND SOLAR ARCHITECT';
   if (score >= 250000) return 'MASTER ARTIFICER';
   if (score >= 120000) return 'CELESTIAL FORGEMASTER';
   if (score >= 50000) return 'FOUNDRY JOURNEYMAN';
   return 'APPRENTICE LAUNCHER';
 }
+
+globalThis.AstralFoundry = globalThis.AstralFoundry || {};
+globalThis.AstralFoundry.rules = {
+  createRulesState,
+  setDmdMessage,
+  spawnParticles,
+  spawnShockwave,
+  spawnFloatingText,
+  addScore,
+  startNewGame,
+  resetTableFeatures,
+  serveNewBall,
+  rotateSunLanes,
+  triggerMultiball,
+  registerNudge,
+  syncPlayfieldInserts,
+  updateRules,
+  getPlayerRank,
+};
